@@ -14,11 +14,7 @@ const LEGACY_ROTATION_KEYS = [
   'pointauc_promo_vertical_widget_step',
 ] as const;
 
-export const VERTICAL_BANNER_IDS = [
-  'Point_260',
-  'Battery_260',
-  'Emotions_260',
-] as const;
+export const VERTICAL_BANNER_IDS = ['YearRecap2026_260'] as const;
 
 let inMemoryIndex: number | null = null;
 let sessionVerticalCreative: BannerCreative | null = null;

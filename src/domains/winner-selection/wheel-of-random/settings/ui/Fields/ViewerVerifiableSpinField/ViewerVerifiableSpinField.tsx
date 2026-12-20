@@ -1,4 +1,4 @@
-import { ActionIcon, Alert, Anchor, Badge, Checkbox, Group, Stack, Text, Tooltip } from '@mantine/core';
+import { ActionIcon, Alert, Anchor, Checkbox, Group, Stack, Text, Tooltip } from '@mantine/core';
 import { IconAlertCircle, IconExclamationMark, IconQuestionMark } from '@tabler/icons-react';
 import { ReactNode, useEffect, useMemo, useState } from 'react';
 import { Controller, useFormContext, useFormState, useWatch } from 'react-hook-form';
@@ -150,9 +150,6 @@ const ViewerVerifiableSpinField = ({
                   label={
                     <Group gap='xxs' wrap='wrap'>
                       <span>{t('wheel.viewerVerifiableSpin.label')}</span>
-                      <Badge color='red' variant='filled' size='sm' radius='sm' className={classes.newBadge}>
-                        {t('wheel.viewerVerifiableSpin.newLabel')}
-                      </Badge>
                       {!isKnownLoggedOut ? null : <IconExclamationMark size={16} className={classes.warningIcon} />}
                       <ActionIcon
                         variant='outline'

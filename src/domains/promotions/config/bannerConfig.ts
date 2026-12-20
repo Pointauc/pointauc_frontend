@@ -2,7 +2,7 @@ import { BannerPlacement, BannerPlacementConfig } from '@domains/promotions/mode
 
 export const DEFAULT_GLOBAL_MULTIPLIER = 0.75;
 export const DEFAULT_UTM_SOURCE = 'pointauc';
-export const DEFAULT_BASE_URL = 'https://ihaqdonate.com/';
+export const DEFAULT_BASE_URL = 'https://ihaqdonate.com/year-recap-demo/';
 
 export const DEFAULT_BANNER_PLACEMENTS_CONFIG: Record<BannerPlacement, BannerPlacementConfig> = {
   settings_top: {
@@ -16,9 +16,7 @@ export const DEFAULT_BANNER_PLACEMENTS_CONFIG: Record<BannerPlacement, BannerPla
     size: '260x400',
     page: 'auction',
     banners: {
-      Point_260: 1,
-      Battery_260: 1,
-      Emotions_260: 1,
+      YearRecap2026_260: 1,
     },
   },
   settings_bottom_left: {

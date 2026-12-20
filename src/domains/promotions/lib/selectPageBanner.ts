@@ -126,7 +126,7 @@ export const selectPageBanner = (
   const isIhaqEnabled = options?.isIhaqEnabled ?? false;
   const isDismissed = options?.isDismissed ?? isBannersDismissed();
 
-  // If banners are dismissed by the user (24h cooldown), show no banners
+  // If banners are dismissed by the user (48h cooldown), show no banners
   if (isDismissed) {
     return null;
   }

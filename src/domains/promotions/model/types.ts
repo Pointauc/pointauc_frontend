@@ -10,12 +10,7 @@ export type BannerPlacement =
 
 export type BannerSize = '800x110' | '320x165' | '500x80' | '260x400';
 
-export type BannerCreativeId =
-  | 'Point_260'
-  | 'Battery_260'
-  | 'Emotions_260'
-  | 'Remote_260'
-  | (string & {});
+export type BannerCreativeId = 'YearRecap2026_260' | (string & {});
 
 export interface PlacementBannerWeight {
   bannerId: BannerCreativeId;
@@ -45,9 +40,9 @@ export interface BannerPlacementConfig {
    * Optional configuration of exact banners allowed to appear in this placement
    * and their relative appearance frequency / weights.
    * Can be specified as:
-   * - A dictionary of banner IDs to weights: `{ Point_260: 1, Battery_260: 1, Emotions_260: 1 }`
-   * - An array of objects: `[{ bannerId: 'Point_260', weight: 1 }]`
-   * - A simple array of banner IDs: `['Point_260']`
+   * - A dictionary of banner IDs to weights: `{ YearRecap2026_260: 1 }`
+   * - An array of objects: `[{ bannerId: 'YearRecap2026_260', weight: 1 }]`
+   * - A simple array of banner IDs: `['YearRecap2026_260']`
    * If omitted, all creatives registered for this placement's `size` appear with equal frequency.
    */
   banners?: PlacementBannersConfig;

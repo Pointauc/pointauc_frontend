@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { BannerCreative } from '@domains/promotions/model/types';
+
 import {
   getNextVerticalBannerCreative,
   getStoredRotationIndex,
@@ -9,68 +11,33 @@ import {
   VERTICAL_ROTATION_INDEX_KEY,
 } from './bannerRotationStore';
 
+const makeCreative = (id: string): BannerCreative => ({
+  id,
+  size: '260x400',
+  imageSrc: `/test-${id}.jpg`,
+  altKey: `test.${id}`,
+  campaign: 'test',
+  contentId: id.toLowerCase(),
+  partner: 'ihaq',
+});
+
 describe('bannerRotationStore', () => {
   beforeEach(() => {
     resetVerticalBannerRotation();
   });
 
-  describe('first banner appearance randomness (equal weights across 3 banners)', () => {
-    it('picks Point_260 on first appearance when random is in [0, 1/3)', () => {
-      const banner = getNextVerticalBannerCreative({ forceNew: true, random: () => 0 });
-      expect(banner?.id).toBe('Point_260');
-    });
-
-    it('picks Battery_260 on first appearance when random is in [1/3, 2/3)', () => {
-      const banner = getNextVerticalBannerCreative({ forceNew: true, random: () => 0.4 });
-      expect(banner?.id).toBe('Battery_260');
-    });
-
-    it('picks Emotions_260 on first appearance when random is in [2/3, 1)', () => {
-      const banner = getNextVerticalBannerCreative({ forceNew: true, random: () => 0.8 });
-      expect(banner?.id).toBe('Emotions_260');
-    });
-  });
-
-  describe('continuous sequential rotation across subsequent renders/refreshes', () => {
-    it('rotates Point -> Battery -> Emotions -> Point continuously when starting with Point', () => {
-      // 1st load: random selects Point_260
+  describe('default registered single banner', () => {
+    it('always picks YearRecap2026_260 across loads', () => {
       const banner1 = getNextVerticalBannerCreative({ forceNew: true, random: () => 0 });
-      expect(banner1?.id).toBe('Point_260');
+      expect(banner1?.id).toBe('YearRecap2026_260');
 
-      // 2nd load: next in sequence is Battery_260
-      const banner2 = getNextVerticalBannerCreative({ forceNew: true });
-      expect(banner2?.id).toBe('Battery_260');
-
-      // 3rd load: next in sequence is Emotions_260
-      const banner3 = getNextVerticalBannerCreative({ forceNew: true });
-      expect(banner3?.id).toBe('Emotions_260');
-
-      // 4th load: loops back to Point_260
-      const banner4 = getNextVerticalBannerCreative({ forceNew: true });
-      expect(banner4?.id).toBe('Point_260');
-    });
-
-    it('rotates Battery -> Emotions -> Point -> Battery continuously when starting with Battery', () => {
-      // 1st load: random selects Battery_260 (0.4)
-      const banner1 = getNextVerticalBannerCreative({ forceNew: true, random: () => 0.4 });
-      expect(banner1?.id).toBe('Battery_260');
-
-      // 2nd load: Emotions_260
-      const banner2 = getNextVerticalBannerCreative({ forceNew: true });
-      expect(banner2?.id).toBe('Emotions_260');
-
-      // 3rd load: Point_260
-      const banner3 = getNextVerticalBannerCreative({ forceNew: true });
-      expect(banner3?.id).toBe('Point_260');
-
-      // 4th load: Battery_260
-      const banner4 = getNextVerticalBannerCreative({ forceNew: true });
-      expect(banner4?.id).toBe('Battery_260');
+      const banner2 = getNextVerticalBannerCreative({ forceNew: true, random: () => 0.9 });
+      expect(banner2?.id).toBe('YearRecap2026_260');
     });
 
     it('only includes the registered vertical banners in rotation', () => {
       const ids: string[] = [];
-      for (let i = 0; i < 9; i++) {
+      for (let i = 0; i < 3; i++) {
         const banner = getNextVerticalBannerCreative({ forceNew: true, random: () => 0 });
         if (banner) {
           ids.push(banner.id);
@@ -82,32 +49,69 @@ describe('bannerRotationStore', () => {
     it('gracefully filters out unknown or deleted banner IDs and picks available creatives', () => {
       const banner = getNextVerticalBannerCreative({
         forceNew: true,
-        bannerIds: ['Old_Deleted_Banner', 'Point_260'],
+        bannerIds: ['Old_Deleted_Banner', 'YearRecap2026_260'],
         random: () => 0,
       });
-      expect(banner?.id).toBe('Point_260');
+      expect(banner?.id).toBe('YearRecap2026_260');
+    });
+  });
+
+  describe('continuous sequential rotation when multiple banners are configured', () => {
+    const multiCreatives = {
+      Banner_A: makeCreative('Banner_A'),
+      Banner_B: makeCreative('Banner_B'),
+      Banner_C: makeCreative('Banner_C'),
+    };
+    const multiIds = ['Banner_A', 'Banner_B', 'Banner_C'];
+
+    it('rotates A -> B -> C -> A continuously when starting with A', () => {
+      const banner1 = getNextVerticalBannerCreative({
+        forceNew: true,
+        random: () => 0,
+        creativesById: multiCreatives,
+        bannerIds: multiIds,
+      });
+      expect(banner1?.id).toBe('Banner_A');
+
+      const banner2 = getNextVerticalBannerCreative({
+        forceNew: true,
+        creativesById: multiCreatives,
+        bannerIds: multiIds,
+      });
+      expect(banner2?.id).toBe('Banner_B');
+
+      const banner3 = getNextVerticalBannerCreative({
+        forceNew: true,
+        creativesById: multiCreatives,
+        bannerIds: multiIds,
+      });
+      expect(banner3?.id).toBe('Banner_C');
+
+      const banner4 = getNextVerticalBannerCreative({
+        forceNew: true,
+        creativesById: multiCreatives,
+        bannerIds: multiIds,
+      });
+      expect(banner4?.id).toBe('Banner_A');
     });
   });
 
   it('keeps the same banner within a single page session without forceNew', () => {
-    // 1st call on page: selects Point_260 with random: () => 0
     const bannerA = getNextVerticalBannerCreative({ random: () => 0 });
-    expect(bannerA?.id).toBe('Point_260');
+    expect(bannerA?.id).toBe('YearRecap2026_260');
 
-    // Repeated renders / effect calls within the same page session: still returns the same banner without advancing
     const bannerB = getNextVerticalBannerCreative();
-    expect(bannerB?.id).toBe('Point_260');
+    expect(bannerB?.id).toBe('YearRecap2026_260');
 
     const bannerC = getNextVerticalBannerCreative();
-    expect(bannerC?.id).toBe('Point_260');
+    expect(bannerC?.id).toBe('YearRecap2026_260');
 
-    // Index in storage advanced by exactly 1 for the whole page session (pointing to next banner at index 1)
-    expect(getStoredRotationIndex()).toBe(1);
+    expect(getStoredRotationIndex()).toBe(0);
   });
 
   it('does not advance counters when advance is false', () => {
     const bannerA = getNextVerticalBannerCreative({ advance: false, random: () => 0 });
-    expect(bannerA?.id).toBe('Point_260');
+    expect(bannerA?.id).toBe('YearRecap2026_260');
 
     expect(window.localStorage.getItem(VERTICAL_ROTATION_INDEX_KEY)).toBeNull();
   });

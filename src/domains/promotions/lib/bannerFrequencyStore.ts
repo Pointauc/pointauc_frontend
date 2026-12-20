@@ -3,7 +3,7 @@ import { FrequencyCappedParams, FrequencyCapStatus } from '@domains/promotions/m
 
 export const BANNER_IMPRESSIONS_STORAGE_KEY = 'pointauc_promo_banner_impressions';
 export const BANNER_DISMISSED_UNTIL_STORAGE_KEY = 'pointauc_promo_banners_dismissed_until';
-export const DEFAULT_BANNER_DISMISS_DURATION_MS = 36 * 60 * 60 * 1000; // 24 hours
+export const DEFAULT_BANNER_DISMISS_DURATION_MS = 48 * 60 * 60 * 1000; // 2 days
 
 let inMemoryTimestamps: number[] = [];
 let inMemoryDismissedUntil: number | null = null;

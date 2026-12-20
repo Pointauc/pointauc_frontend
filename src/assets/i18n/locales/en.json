@@ -1267,7 +1267,6 @@
     },
     "viewerVerifiableSpin": {
       "label": "Viewers can verify the spin",
-      "newLabel": "NEW",
       "description": "The random number is generated before the spin and stored under a unique link. The link is visible to everyone before the wheel starts. Once the spin is over, viewers can check which number was generated and who won that particular spin.",
       "unauthenticatedTooltip": "To use viewer verifiable spins, you need to authenticate with any of the available services.",
       "openSettingsLink": "Open settings",
@@ -2037,7 +2036,8 @@
       "donatnoeNebo": "Donatnoe Nebo — the universe of donators on iHAQ Donate",
       "pointaucPromo": "iHAQ Donate × Pointauc — Promo code POINTAUC for 2.5% donation fee",
       "batteryWidget": "Widget Battery — Charges from donations",
-      "emotionsWidget": "Widget Emotion Remote — Quick reactions for stream"
+      "emotionsWidget": "Widget Emotion Remote — Quick reactions for stream",
+      "yearRecap2026": "2026 Donation Year Recap on iHAQ Donate"
     }
   }
 }
