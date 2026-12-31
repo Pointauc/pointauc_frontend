@@ -1,5 +1,6 @@
 import { getLotNameDisplayName } from '@domains/links/lib/lotNameLink';
 import { parseCSV } from '@domains/auction/archive/lib/parsers/csvParser';
+import { isExcelFile, parseExcelFile } from '@domains/auction/archive/lib/parsers/excelParser';
 import { parseJSON } from '@domains/auction/archive/lib/parsers/jsonParser';
 
 import { Game, ID, Side, SideInfo } from '../components/Bracket/components/model';
@@ -41,6 +42,10 @@ export const parseSlotsPreset = (text: string): Lot[] => {
 };
 
 export const parseLotsImportFile = async (file: File): Promise<ArchivedLot[]> => {
+  if (isExcelFile(file)) {
+    return parseExcelFile(file);
+  }
+
   const text = await file.text();
   const fileName = file.name.toLowerCase();
 

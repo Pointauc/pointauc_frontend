@@ -1,19 +1,27 @@
 import { Button, Code, Collapse, Grid, Group, List, Stack, Tabs, Text, Title } from '@mantine/core';
 import { Dropzone } from '@mantine/dropzone';
+import { notifications } from '@mantine/notifications';
 import BlockIcon from '@mui/icons-material/Block';
 import TaskIcon from '@mui/icons-material/Task';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
-import { t } from 'i18next';
 import { useState } from 'react';
-import { Trans } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 
+import { ArchivedLot } from '@models/slot.model';
 import { parseLotsImportFile } from '@utils/slots.utils';
 
 import { parseRawInput } from '../lib/parsers';
+import { isExcelFile, readExcelRows } from '../lib/parsers/excelParser';
 import { ArchiveData } from '../model/types';
 
+import ExcelImportModal from './ExcelImportModal';
 import styles from './ImportForm.module.css';
 import ManualImport from './ManualImport';
+
+interface PendingExcelImport {
+  file: File;
+  rows: unknown[][];
+}
 
 interface ImportFormProps {
   onImport: (data: ArchiveData, file?: File) => void;
@@ -22,15 +30,46 @@ interface ImportFormProps {
 }
 
 const ImportForm = ({ onImport, extraControls, layout = 'vertical' }: ImportFormProps) => {
+  const { t } = useTranslation();
   const [formatTab, setFormatTab] = useState<string | null>('csv');
   const [showManualImport, setShowManualImport] = useState<boolean>(false);
+  const [pendingExcel, setPendingExcel] = useState<PendingExcelImport | null>(null);
 
-  const handleFileUpload = (files: File[]) => {
-    if (files[0]) {
-      parseLotsImportFile(files[0]).then((data) => {
-        onImport({ lots: data }, files[0]);
+  const handleFileUpload = async (files: File[]) => {
+    const file = files[0];
+    if (!file) return;
+
+    try {
+      if (isExcelFile(file)) {
+        const rows = await readExcelRows(file);
+        if (rows.length === 0) {
+          notifications.show({
+            title: t('archive.notifications.error.import'),
+            message: t('archive.import.excel.emptyFile'),
+            color: 'red',
+          });
+          return;
+        }
+        setPendingExcel({ file, rows });
+        return;
+      }
+
+      const data = await parseLotsImportFile(file);
+      onImport({ lots: data }, file);
+    } catch (error) {
+      notifications.show({
+        title: t('archive.notifications.error.import'),
+        message: error instanceof Error ? error.message : t('archive.notifications.error.invalidFile'),
+        color: 'red',
       });
     }
+  };
+
+  const handleExcelConfirm = (lots: ArchivedLot[]) => {
+    if (!pendingExcel) return;
+    const { file } = pendingExcel;
+    setPendingExcel(null);
+    onImport({ lots }, file);
   };
 
   const handleManualImportSubmit = (manualInput: string) => {
@@ -49,11 +88,12 @@ const ImportForm = ({ onImport, extraControls, layout = 'vertical' }: ImportForm
             <Tabs.List>
               <Tabs.Tab value='csv'>{t('archive.import.formats.csv.tab')}</Tabs.Tab>
               <Tabs.Tab value='json'>{t('archive.import.formats.json.tab')}</Tabs.Tab>
+              <Tabs.Tab value='excel'>{t('archive.import.formats.excel.tab')}</Tabs.Tab>
             </Tabs.List>
 
             <Tabs.Panel value='csv' pt='md'>
               <Stack gap='md'>
-                <Text size='sm' c='dimmed'>
+                <Text component='div' size='sm' c='dimmed'>
                   <Trans
                     i18nKey='archive.import.formats.csv.description'
                     components={{
@@ -104,6 +144,20 @@ const ImportForm = ({ onImport, extraControls, layout = 'vertical' }: ImportForm
                 </div>
               </Stack>
             </Tabs.Panel>
+
+            <Tabs.Panel value='excel' pt='md'>
+              <Stack gap='md'>
+                <Text component='div' size='sm' c='dimmed'>
+                  <Trans
+                    i18nKey='archive.import.formats.excel.description'
+                    components={{
+                      li: <List.Item fz='sm' />,
+                      ul: <List />,
+                    }}
+                  />
+                </Text>
+              </Stack>
+            </Tabs.Panel>
           </Tabs>
         </Stack>
       </Grid.Col>
@@ -142,6 +196,13 @@ const ImportForm = ({ onImport, extraControls, layout = 'vertical' }: ImportForm
           )}
         </Stack>
       </Grid.Col>
+      <ExcelImportModal
+        opened={pendingExcel !== null}
+        fileName={pendingExcel?.file.name ?? ''}
+        rows={pendingExcel?.rows ?? []}
+        onClose={() => setPendingExcel(null)}
+        onConfirm={handleExcelConfirm}
+      />
     </Grid>
   );
 };

@@ -1880,9 +1880,19 @@
     },
     "import": {
       "title": "Import Archive",
-      "dropzone": "Drag & drop file here (JSON or CSV)",
+      "dropzone": "Drag & drop file here (JSON, CSV, or Excel)",
       "browse": "or click to browse",
       "manual": "Enter manually",
+      "excel": {
+        "modalTitle": "Import from Excel",
+        "skipFirstRow": "Skip first row (header)",
+        "previewTitle": "Preview",
+        "lotsCount": "{{count}} lots",
+        "nameColumn": "Name",
+        "costColumn": "Cost",
+        "emptyPreview": "No lots found in the selected columns.",
+        "emptyFile": "The spreadsheet has no data rows."
+      },
       "formats": {
         "title": "Supported Formats:",
         "csv": {
@@ -1898,6 +1908,10 @@
           "structure": "{\n  \"lots\": [\n    {\n      \"name\": string | null,\n      \"amount\": number | null,\n      \"contributors\": { \"name\": string, \"amount\": number }[] (optional)\n    }\n  ]\n}",
           "exampleTitle": "Example:",
           "example": "{\n  \"lots\": [\n    { \"name\": \"Game A\", \"amount\": 150 },\n    { \"name\": \"Game B\", \"amount\": 75 },\n    { \"name\": \"Game C\", \"amount\": 200, \"contributors\": [{ \"name\": \"user1\", \"amount\": 125 }, { \"name\": \"user2\", \"amount\": 75 }] }\n  ]\n}"
+        },
+        "excel": {
+          "tab": "Excel",
+          "description": "<ul><li>Supports .xlsx, .xls, .xlsm, and .ods spreadsheets (reads the first sheet).</li><li>After uploading, choose the column numbers for lot name and cost.</li><li>Rows with duplicate lot names have their costs summed automatically.</li><li>If cost is missing or invalid, it defaults to 1.</li></ul>"
         }
       }
     },

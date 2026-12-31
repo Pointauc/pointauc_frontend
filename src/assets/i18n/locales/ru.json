@@ -1869,9 +1869,19 @@
     },
     "import": {
       "title": "Импорт архива",
-      "dropzone": "Перетащите файл сюда (JSON или CSV)",
+      "dropzone": "Перетащите файл сюда (JSON, CSV или Excel)",
       "browse": "или нажмите для выбора",
       "manual": "Ввести вручную",
+      "excel": {
+        "modalTitle": "Импорт из Excel",
+        "skipFirstRow": "Пропустить первую строку (заголовок)",
+        "previewTitle": "Предпросмотр",
+        "lotsCount": "Лотов: {{count}}",
+        "nameColumn": "Название",
+        "costColumn": "Стоимость",
+        "emptyPreview": "В выбранных колонках не найдено лотов.",
+        "emptyFile": "В таблице нет строк с данными."
+      },
       "formats": {
         "title": "Поддерживаемые форматы:",
         "csv": {
@@ -1887,6 +1897,10 @@
           "structure": "{\n  \"lots\": [\n    {\n      \"name\": string | null,\n      \"amount\": number | null,\n      \"contributors\": { \"name\": string, \"amount\": number }[] (необязательно)\n    }\n  ]\n}",
           "exampleTitle": "Пример:",
           "example": "{\n  \"lots\": [\n    { \"name\": \"Игра А\", \"amount\": 150 },\n    { \"name\": \"Игра Б\", \"amount\": 75 },\n    { \"name\": \"Игра В\", \"amount\": 200, \"contributors\": [{ \"name\": \"user1\", \"amount\": 125 }, { \"name\": \"user2\", \"amount\": 75 }] }\n  ]\n}"
+        },
+        "excel": {
+          "tab": "Excel",
+          "description": "<ul><li>Поддерживаются таблицы .xlsx, .xls, .xlsm и .ods (читается первый лист).</li><li>После загрузки укажите номера колонок с названием и стоимостью лота.</li><li>Одинаковые названия лотов автоматически объединяются с суммированием стоимости.</li><li>Если стоимость не указана или некорректна, используется значение по умолчанию 1.</li></ul>"
         }
       }
     },
